@@ -1,43 +1,62 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
+/**
+ * Creates the first admin and logistics accounts from environment variables.
+ * Safe to run on every start: existing accounts are skipped, and a missing
+ * password only prints a warning so it never stops the app from starting.
+ * Passwords come only from env vars, so none are stored in the code.
+ */
 const prisma = new PrismaClient();
 
-async function upsertUser(name: string, email: string, password: string, role: "ADMIN" | "LOGISTICS") {
-  const existing = await prisma.user.findUnique({ where: { email } });
-  if (existing) {
-    console.log(`- ${role.toLowerCase()} ${email} already exists, skipped`);
-    return;
+function readPassword(...names: string[]): string | null {
+  for (const name of names) {
+    const value = process.env[name];
+    if (value && value.length >= 8 && value !== "set-a-strong-password") return value;
   }
-  await prisma.user.create({
-    data: { name, email, role, passwordHash: await bcrypt.hash(password, 12) },
-  });
-  console.log(`+ created ${role.toLowerCase()} ${email}`);
+  return null;
 }
 
-// Passwords come only from .env so none are stored in the code.
-function requiredPassword(name: string) {
-  const value = process.env[name];
-  if (!value || value.length < 8 || value === "set-a-strong-password") {
-    throw new Error(`Set ${name} in .env to a password of at least 8 characters before seeding.`);
+async function ensureUser(opts: {
+  name: string;
+  email: string;
+  role: "ADMIN" | "LOGISTICS";
+  passwordVars: string[];
+}) {
+  const email = opts.email.toLowerCase();
+  const label = opts.role.toLowerCase();
+
+  if (await prisma.user.findUnique({ where: { email } })) {
+    console.log(`- ${label} ${email} already exists, skipped`);
+    return;
   }
-  return value;
+
+  const password = readPassword(...opts.passwordVars);
+  if (!password) {
+    console.warn(`! ${label} account not created: set ${opts.passwordVars[0]} (8+ characters) to create it.`);
+    return;
+  }
+
+  await prisma.user.create({
+    data: { name: opts.name, email, role: opts.role, passwordHash: await bcrypt.hash(password, 12) },
+  });
+  console.log(`+ created ${label} ${email}`);
 }
 
 async function main() {
-  await upsertUser(
-    "PMC Admin",
-    (process.env.SEED_ADMIN_EMAIL ?? "admin@pmc.local").toLowerCase(),
-    requiredPassword("SEED_ADMIN_PASSWORD"),
-    "ADMIN",
-  );
-  await upsertUser(
-    "Logistics Desk",
+  await ensureUser({
+    name: "PMC Admin",
+    email: process.env.SEED_ADMIN_EMAIL ?? "admin@pmc.local",
+    role: "ADMIN",
+    passwordVars: ["SEED_ADMIN_PASSWORD"],
+  });
+  await ensureUser({
+    name: "Logistics Desk",
     // Older SEED_CONCIERGE_* names are still accepted so existing deploy settings keep working.
-    (process.env.SEED_LOGISTICS_EMAIL ?? process.env.SEED_CONCIERGE_EMAIL ?? "logistics@pmc.local").toLowerCase(),
-    requiredPassword(process.env.SEED_LOGISTICS_PASSWORD ? "SEED_LOGISTICS_PASSWORD" : "SEED_CONCIERGE_PASSWORD"),
-    "LOGISTICS",
-  );
+    email: process.env.SEED_LOGISTICS_EMAIL ?? process.env.SEED_CONCIERGE_EMAIL ?? "logistics@pmc.local",
+    role: "LOGISTICS",
+    passwordVars: ["SEED_LOGISTICS_PASSWORD", "SEED_CONCIERGE_PASSWORD"],
+  });
 }
 
 main()
