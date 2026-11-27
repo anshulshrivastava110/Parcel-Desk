@@ -36,9 +36,10 @@ The camera button needs **HTTPS** on phones (or localhost), so put production be
 
 ```bash
 npm run build
-npm run db:deploy
-npm start
+npm start      # applies database migrations, creates the first accounts if missing, then starts the app
 ```
+
+On Render or similar hosts, use `npm install && npm run build` as the build command and `npm start` as the start command.
 
 - Set `NODE_ENV=production`, a strong `AUTH_SECRET`, and `TZ` (used for "today" counts).
 - For PostgreSQL: set `provider = "postgresql"` in `prisma/schema.prisma`, point `DATABASE_URL` at it, then regenerate migrations.
