@@ -7,13 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-/// role: "ADMIN" | "CONCIERGE"
+/// role: "ADMIN" | "LOGISTICS"
 model User {
   id           String   @id @default(cuid())
   name         String
   email        String   @unique
   passwordHash String
-  role         String   @default("CONCIERGE")
+  role         String   @default("LOGISTICS")
   active       Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt

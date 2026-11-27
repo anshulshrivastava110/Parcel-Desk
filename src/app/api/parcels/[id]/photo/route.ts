@@ -4,7 +4,7 @@ import { requireApiRole } from "@/lib/auth";
 import { readPhoto } from "@/lib/storage";
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await requireApiRole(["ADMIN", "CONCIERGE"]);
+  const auth = await requireApiRole(["ADMIN", "LOGISTICS"]);
   if (auth.error) return auth.error;
 
   const { id } = await params;
@@ -12,8 +12,8 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     where: { id },
     select: { photoFile: true, photoMime: true, receivedById: true },
   });
-  // Concierge staff can only see photos of parcels they logged themselves.
-  if (!parcel || (auth.session.role === "CONCIERGE" && parcel.receivedById !== auth.session.userId)) {
+  // Logistics staff can only see photos of parcels they logged themselves.
+  if (!parcel || (auth.session.role === "LOGISTICS" && parcel.receivedById !== auth.session.userId)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 

@@ -7,9 +7,9 @@ import { TodayList } from "./TodayList";
 
 export const dynamic = "force-dynamic";
 
-export default async function ConciergePage() {
-  // Concierge-only screen. Admins are sent to their dashboard.
-  const session = await requirePageRole(["CONCIERGE"]);
+export default async function LogisticsPage() {
+  // Logistics-only screen. Admins are sent to their dashboard.
+  const session = await requirePageRole(["LOGISTICS"]);
 
   const [mine, projectRows] = await Promise.all([
     prisma.parcel.findMany({
@@ -28,7 +28,7 @@ export default async function ConciergePage() {
 
   return (
     <>
-      <AppHeader name={session.name} roleLabel="Concierge" />
+      <AppHeader name={session.name} roleLabel="Logistics" />
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
         <div className="mb-6 sm:mb-8">
           <h1 className="text-[1.75rem] font-bold tracking-tight text-slate-900 sm:text-4xl">Log a new parcel</h1>

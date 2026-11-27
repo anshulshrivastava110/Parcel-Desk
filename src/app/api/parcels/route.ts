@@ -7,9 +7,9 @@ import { PhotoError, savePhoto } from "@/lib/storage";
 
 const FIELDS = ["itemName", "quantity", "sender", "recipient", "courier", "trackingNumber", "project", "notes"] as const;
 
-/** Creates a parcel entry (concierge intake). Expects multipart form data with a `photo` file. */
+/** Creates a parcel entry (logistics intake). Expects multipart form data with a `photo` file. */
 export async function POST(req: NextRequest) {
-  const auth = await requireApiRole(["CONCIERGE", "ADMIN"]);
+  const auth = await requireApiRole(["LOGISTICS", "ADMIN"]);
   if (auth.error) return auth.error;
 
   let form: FormData;

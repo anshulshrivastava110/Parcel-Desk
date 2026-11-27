@@ -19,7 +19,7 @@ export async function getSession(): Promise<SessionPayload | null> {
     select: { id: true, name: true, role: true, active: true },
   });
   if (!user || !user.active) return null;
-  if (user.role !== "ADMIN" && user.role !== "CONCIERGE") return null;
+  if (user.role !== "ADMIN" && user.role !== "LOGISTICS") return null;
   return { userId: user.id, name: user.name, role: user.role };
 }
 

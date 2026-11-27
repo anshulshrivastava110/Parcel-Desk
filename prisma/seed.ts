@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
-async function upsertUser(name: string, email: string, password: string, role: "ADMIN" | "CONCIERGE") {
+async function upsertUser(name: string, email: string, password: string, role: "ADMIN" | "LOGISTICS") {
   const existing = await prisma.user.findUnique({ where: { email } });
   if (existing) {
     console.log(`- ${role.toLowerCase()} ${email} already exists, skipped`);
@@ -32,10 +32,11 @@ async function main() {
     "ADMIN",
   );
   await upsertUser(
-    "Concierge Desk",
-    (process.env.SEED_CONCIERGE_EMAIL ?? "concierge@pmc.local").toLowerCase(),
-    requiredPassword("SEED_CONCIERGE_PASSWORD"),
-    "CONCIERGE",
+    "Logistics Desk",
+    // Older SEED_CONCIERGE_* names are still accepted so existing deploy settings keep working.
+    (process.env.SEED_LOGISTICS_EMAIL ?? process.env.SEED_CONCIERGE_EMAIL ?? "logistics@pmc.local").toLowerCase(),
+    requiredPassword(process.env.SEED_LOGISTICS_PASSWORD ? "SEED_LOGISTICS_PASSWORD" : "SEED_CONCIERGE_PASSWORD"),
+    "LOGISTICS",
   );
 }
 

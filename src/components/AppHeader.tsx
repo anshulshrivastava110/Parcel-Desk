@@ -22,7 +22,7 @@ export function AppHeader({ name, roleLabel, nav = [] }: { name: string; roleLab
             <span className="leading-tight">
               <span className="block text-lg font-bold tracking-tight text-slate-900">PMC Parcel Desk</span>
               <span className="hidden text-xs font-medium uppercase tracking-wider text-slate-400 sm:block">
-                Concierge &amp; Admin
+                Logistics &amp; Admin
               </span>
             </span>
           </Link>

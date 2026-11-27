@@ -24,7 +24,7 @@ export function UsersManager({ users, currentUserId }: { users: User[]; currentU
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const activeCount = users.filter((u) => u.active).length;
-  const conciergeCount = users.filter((u) => u.active && u.role === "CONCIERGE").length;
+  const logisticsCount = users.filter((u) => u.active && u.role === "LOGISTICS").length;
 
   async function toggleActive(u: User) {
     setBusyId(u.id);
@@ -46,7 +46,7 @@ export function UsersManager({ users, currentUserId }: { users: User[]; currentU
         <div>
           <h1 className="text-[1.75rem] font-bold tracking-tight text-slate-900 sm:text-4xl">Team</h1>
           <p className="mt-1.5 text-lg text-slate-500">
-            {activeCount} active account{activeCount === 1 ? "" : "s"} · {conciergeCount} concierge
+            {activeCount} active account{activeCount === 1 ? "" : "s"} · {logisticsCount} logistics
           </p>
         </div>
         <button className="btn btn-primary" onClick={() => setAdding(true)}>
@@ -86,7 +86,7 @@ export function UsersManager({ users, currentUserId }: { users: User[]; currentU
                     className={`badge ${u.role === "ADMIN" ? "bg-violet-50 text-violet-700" : "bg-brand-50 text-brand-700"}`}
                   >
                     {u.role === "ADMIN" ? <ShieldCheck className="h-4 w-4" /> : <UserRound className="h-4 w-4" />}
-                    {u.role === "ADMIN" ? "Admin" : "Concierge"}
+                    {u.role === "ADMIN" ? "Admin" : "Logistics"}
                   </span>
                   {!u.active && <span className="badge bg-slate-200 text-slate-600">Inactive</span>}
                 </div>
@@ -132,7 +132,7 @@ function AddUserForm({ onDone }: { onDone: () => void }) {
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [role, setRole] = useState<"CONCIERGE" | "ADMIN">("CONCIERGE");
+  const [role, setRole] = useState<"LOGISTICS" | "ADMIN">("LOGISTICS");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -161,7 +161,7 @@ function AddUserForm({ onDone }: { onDone: () => void }) {
         <div className="grid grid-cols-2 gap-3">
           {(
             [
-              { value: "CONCIERGE", title: "Concierge", text: "Logs parcels", icon: UserRound },
+              { value: "LOGISTICS", title: "Logistics", text: "Logs parcels", icon: UserRound },
               { value: "ADMIN", title: "Admin", text: "Dashboard & team", icon: ShieldCheck },
             ] as const
           ).map((opt) => (

@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
 
   const user = await prisma.user.findUnique({ where: { email } });
   const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
-  if (!user || !ok || !user.active || (user.role !== "ADMIN" && user.role !== "CONCIERGE")) {
+  if (!user || !ok || !user.active || (user.role !== "ADMIN" && user.role !== "LOGISTICS")) {
     recordFailure(key);
     return NextResponse.json({ error: "Wrong email or password." }, { status: 401 });
   }

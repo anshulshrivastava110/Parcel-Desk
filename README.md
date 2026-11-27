@@ -1,8 +1,8 @@
 # PMC Parcel Desk
 
-Parcel intake and tracking for the PMC concierge team. It replaces the paper register.
+Parcel intake and tracking for the PMC logistics team. It replaces the paper register.
 
-- **Concierge**: take a photo of the parcel, fill in a short form (item, quantity, from, for whom, project or mockup room, courier, tracking number, notes), then Submit. A "Thank you" popup shows the parcel's reference number (e.g. `PMC-261126-004`).
+- **Logistics**: take a photo of the parcel, fill in a short form (item, quantity, from, for whom, project or mockup room, courier, tracking number, notes), then Submit. A "Thank you" popup shows the parcel's reference number (e.g. `PMC-261126-004`).
 - **Admin**: a live dashboard (refreshes every 30 s) with:
   - counts for *Received today*, *In store now*, *Last 7 days* and *Active projects*
   - search, plus filters for date and project
@@ -22,11 +22,11 @@ Requires Node.js 20+.
 npm install
 cp .env.example .env          # then set AUTH_SECRET to a long random value
 npx prisma migrate dev        # creates the database
-npm run db:seed               # creates the first admin + concierge accounts
+npm run db:seed               # creates the first admin + logistics accounts
 npm run dev                   # http://localhost:3000
 ```
 
-The first admin and concierge accounts are created from the `SEED_*` values you set in `.env`.
+The first admin and logistics accounts are created from the `SEED_*` values you set in `.env`.
 **Never commit real passwords.** After the first login, change them under Team → Reset password.
 
 To use it from phones on the office Wi-Fi, run `npm run dev -- -H 0.0.0.0` and open `http://<this-pc-ip>:3000`.
@@ -51,14 +51,14 @@ npm start
 | Route protection (role-based) | `src/middleware.ts`, `src/lib/auth.ts` |
 | Parcel create / delete API | `src/app/api/parcels/route.ts` |
 | Protected photo serving | `src/app/api/parcels/[id]/photo/route.ts` |
-| Concierge form (camera, compression, thank-you popup) | `src/app/concierge/` |
+| Logistics form (camera, compression, thank-you popup) | `src/app/logistics/` |
 | Admin dashboard | `src/app/admin/Dashboard.tsx` |
 | Team management | `src/app/admin/users/`, `src/app/api/users/` |
 | Data model | `prisma/schema.prisma` |
 
 **Security:**
 - Photos are checked by their file signature (JPG/PNG/WebP only, max 10 MB) and stored outside the public folder.
-- Concierge staff can only see photos of parcels they logged.
+- Logistics staff can only see photos of parcels they logged.
 - Logins are rate-limited.
 - Deactivating an account takes effect on the user's next request.
 

@@ -29,7 +29,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div className="relative my-auto max-w-lg">
           <h1 className="text-5xl font-bold leading-[1.1] tracking-tight">Every parcel, accounted for.</h1>
           <p className="mt-5 text-xl leading-relaxed text-brand-100">
-            One place for the concierge team to record deliveries, and for admins to see everything that&apos;s
+            One place for the logistics team to record deliveries, and for admins to see everything that&apos;s
             arrived for mockup rooms and projects.
           </p>
           <ul className="mt-10 space-y-6">

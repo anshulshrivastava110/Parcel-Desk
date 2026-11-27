@@ -4,7 +4,7 @@ import { SignJWT, jwtVerify } from "jose";
 export const SESSION_COOKIE = "pmc_session";
 export const SESSION_MAX_AGE = 60 * 60 * 12; // 12 hours
 
-export type Role = "ADMIN" | "CONCIERGE";
+export type Role = "ADMIN" | "LOGISTICS";
 
 export interface SessionPayload {
   userId: string;
@@ -34,7 +34,7 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
     const { payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"] });
     const { userId, name, role } = payload;
     if (typeof userId !== "string" || typeof name !== "string") return null;
-    if (role !== "ADMIN" && role !== "CONCIERGE") return null;
+    if (role !== "ADMIN" && role !== "LOGISTICS") return null;
     return { userId, name, role };
   } catch {
     return null;
@@ -42,5 +42,5 @@ export async function verifySessionToken(token: string | undefined): Promise<Ses
 }
 
 export function homeFor(role: Role) {
-  return role === "ADMIN" ? "/admin" : "/concierge";
+  return role === "ADMIN" ? "/admin" : "/logistics";
 }

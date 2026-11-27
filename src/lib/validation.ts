@@ -33,7 +33,7 @@ export const createUserSchema = z.object({
   name: z.string().trim().min(1, "Enter a name").max(100),
   email: z.string().trim().toLowerCase().email("Enter a valid email"),
   password,
-  role: z.enum(["ADMIN", "CONCIERGE"]),
+  role: z.enum(["ADMIN", "LOGISTICS"]),
 });
 
 export const updateUserSchema = z
