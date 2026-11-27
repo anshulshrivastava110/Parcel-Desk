@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // The team was renamed from Concierge to Logistics; keep old links working.
+    return [{ source: "/concierge", destination: "/logistics", permanent: true }];
+  },
   async headers() {
     return [
       {

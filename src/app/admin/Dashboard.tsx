@@ -140,7 +140,7 @@ export function Dashboard({ parcels, stats, adminName }: { parcels: ParcelRow[];
           <h1 className="mt-1 text-[1.75rem] font-bold tracking-tight text-slate-900 sm:text-4xl" suppressHydrationWarning>
             {greeting()}, {adminName.split(" ")[0]}
           </h1>
-          <p className="mt-1.5 text-lg text-slate-500">Here&apos;s everything the concierge team has received.</p>
+          <p className="mt-1.5 text-lg text-slate-500">Here&apos;s everything the logistics team has received.</p>
         </div>
       </div>
 
@@ -269,7 +269,7 @@ export function Dashboard({ parcels, stats, adminName }: { parcels: ParcelRow[];
             </p>
             <p className="mt-1.5 text-slate-500">
               {parcels.length === 0
-                ? "New parcels from the concierge team will appear here automatically."
+                ? "New parcels from the logistics team will appear here automatically."
                 : "Try a different search, or clear the filters."}
             </p>
             {hasFilters && parcels.length > 0 && (

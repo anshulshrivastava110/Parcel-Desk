@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 
 export const metadata: Metadata = {
   title: "PMC Parcel Desk",
-  description: "Log and track parcels received by the PMC concierge team",
+  description: "Log and track parcels received by the PMC logistics team",
 };
 
 export const viewport: Viewport = {

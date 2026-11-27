@@ -102,7 +102,7 @@ export function ParcelForm({ projects }: { projects: string[] }) {
       const res = await fetch("/api/parcels", { method: "POST", body });
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) {
-        window.location.href = "/login?next=/concierge";
+        window.location.href = "/login?next=/logistics";
         return;
       }
       if (!res.ok) {

@@ -24,7 +24,7 @@ export async function middleware(req: NextRequest) {
 
   if (pathname === "/") return NextResponse.redirect(new URL(homeFor(session.role), req.url));
   if (pathname.startsWith("/admin") && session.role !== "ADMIN") {
-    return NextResponse.redirect(new URL("/concierge", req.url));
+    return NextResponse.redirect(new URL("/logistics", req.url));
   }
   return NextResponse.next();
 }
