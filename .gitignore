@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets & local data
+.env
+.env.local
+prisma/*.db
+prisma/*.db-journal
+storage/
+.README.md

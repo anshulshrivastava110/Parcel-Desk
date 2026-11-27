@@ -1,0 +1,105 @@
+﻿@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-300: #a5b4fc;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-800: #3730a3;
+  --color-brand-900: #1e1b4b;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+/* Larger base size: every rem-based size in the app scales with this. */
+html {
+  font-size: 17px;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: #f3f5fa;
+  color: #0f172a;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: var(--color-brand-100);
+}
+
+@layer components {
+/* ---------- Form controls ---------- */
+.input {
+  @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)] outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+}
+.input-error {
+  @apply border-red-400 bg-red-50/40 hover:border-red-400 focus:border-red-500 focus:ring-red-100;
+}
+.label {
+  @apply mb-2 block text-[0.95rem] font-semibold text-slate-800;
+}
+.hint {
+  @apply mt-1.5 text-sm text-slate-500;
+}
+.field-error {
+  @apply mt-1.5 block text-sm font-medium text-red-600;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-semibold whitespace-nowrap transition select-none focus-visible:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60;
+}
+.btn-lg {
+  @apply min-h-14 rounded-2xl px-6 text-lg;
+}
+.btn-primary {
+  @apply bg-brand-600 text-white shadow-[0_1px_2px_rgba(15,23,42,0.1),0_6px_16px_-6px_rgba(79,70,229,0.55)] hover:bg-brand-700 focus-visible:ring-brand-200 active:bg-brand-800;
+}
+.btn-secondary {
+  @apply border border-slate-300 bg-white text-slate-700 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-slate-200;
+}
+.btn-ghost {
+  @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:ring-slate-200;
+}
+.btn-danger {
+  @apply bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-200;
+}
+.btn-danger-soft {
+  @apply border border-red-200 bg-white text-red-600 hover:border-red-300 hover:bg-red-50 focus-visible:ring-red-100;
+}
+
+/* ---------- Surfaces ---------- */
+.card {
+  @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)];
+}
+.badge {
+  @apply inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-sm font-semibold leading-none;
+}
+}
+
+/* Hide number spinners (quantity uses its own − / + buttons) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+/* On phones, keep sticky action bars above the bottom tab bar when it's shown */
+@media (max-width: 767px) {
+  html:has(.mobile-tabbar) .sticky-above-tabbar {
+    bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Hide scrollbar for horizontally scrolling chip rows on mobile */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

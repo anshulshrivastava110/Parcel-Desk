@@ -1,0 +1,41 @@
+{
+  "name": "pmc-parcel-desk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Parcel intake and tracking for the PMC concierge team",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx --env-file=.env prisma/seed.ts",
+    "db:studio": "prisma studio"
+  },
+  "prisma": {
+    "seed": "tsx --env-file=.env prisma/seed.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "install": "^0.13.0",
+    "jose": "^6.2.18",
+    "lucide-react": "^1.80.0",
+    "next": "^15.5.29",
+    "react": "^19.2.9",
+    "react-dom": "^19.2.9",
+    "server-only": "^0.0.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "~4.1.18",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "prisma": "^6.19.3",
+    "tailwindcss": "~4.1.18",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

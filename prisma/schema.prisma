@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// role: "ADMIN" | "CONCIERGE"
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CONCIERGE")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  parcelsReceived Parcel[] @relation("ReceivedBy")
+  parcelsDeleted  Parcel[] @relation("DeletedBy")
+}
+
+model Parcel {
+  id             String   @id @default(cuid())
+  refCode        String   @unique
+  itemName       String
+  quantity       Int      @default(1)
+  sender         String
+  courier        String   @default("")
+  trackingNumber String   @default("")
+  recipient      String
+  project        String   @default("")
+  notes          String   @default("")
+  photoFile      String
+  photoMime      String
+  receivedAt     DateTime @default(now())
+
+  receivedById String
+  receivedBy   User   @relation("ReceivedBy", fields: [receivedById], references: [id])
+
+  // Soft delete: removed from the dashboard but kept for audit history.
+  deletedAt   DateTime?
+  deletedById String?
+  deletedBy   User?     @relation("DeletedBy", fields: [deletedById], references: [id])
+
+  @@index([deletedAt, receivedAt])
+  @@index([project])
+  @@index([receivedById, receivedAt])
+}
