@@ -13,9 +13,13 @@ export default async function LogisticsPage() {
 
   const [mine, projectRows] = await Promise.all([
     prisma.parcel.findMany({
-      where: { receivedById: session.userId, receivedAt: { gte: startOfToday() } },
+      where: {
+        deletedAt: null,
+        receivedById: session.userId,
+        OR: [{ receivedAt: { gte: startOfToday() } }, { collectedAt: null }],
+      },
       orderBy: { receivedAt: "desc" },
-      select: { id: true, refCode: true, itemName: true, recipient: true, sender: true, receivedAt: true },
+      select: { id: true, refCode: true, itemName: true, recipient: true, sender: true, receivedAt: true, collectedAt: true, collectedBy: true },
     }),
     prisma.parcel.findMany({
       where: { deletedAt: null, project: { not: "" } },
@@ -38,7 +42,7 @@ export default async function LogisticsPage() {
         <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
           <ParcelForm projects={projectRows.map((p) => p.project)} />
           <aside className="lg:sticky lg:top-28">
-            <TodayList items={mine.map((p) => ({ ...p, receivedAt: p.receivedAt.toISOString() }))} />
+            <TodayList items={mine.map((p) => ({ ...p, receivedAt: p.receivedAt.toISOString(), collectedAt: p.collectedAt?.toISOString() ?? null }))} />
           </aside>
         </div>
       </main>

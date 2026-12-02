@@ -37,6 +37,11 @@ model Parcel {
   photoMime      String
   receivedAt     DateTime @default(now())
 
+  // Set when the PMC person collects the parcel from logistics.
+  collectedAt   DateTime?
+  collectedBy   String    @default("")
+  collectedById String?
+
   receivedById String
   receivedBy   User   @relation("ReceivedBy", fields: [receivedById], references: [id])
 
@@ -48,4 +53,11 @@ model Parcel {
   @@index([deletedAt, receivedAt])
   @@index([project])
   @@index([receivedById, receivedAt])
+}
+
+/// One row per day the evening digest email was handled (prevents double sends).
+model DigestLog {
+  day    String   @id // yyyy-mm-dd in the server timezone
+  sentAt DateTime @default(now())
+  count  Int
 }

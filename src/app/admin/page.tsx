@@ -34,11 +34,13 @@ export default async function AdminPage() {
     notes: p.notes,
     receivedAt: p.receivedAt.toISOString(),
     receivedBy: p.receivedBy.name,
+    collectedAt: p.collectedAt?.toISOString() ?? null,
+    collectedBy: p.collectedBy,
   }));
 
   const stats = {
     today: receivedToday,
-    inStore: rows.length,
+    inStore: rows.filter((r) => !r.collectedAt).length,
     week: receivedWeek,
     projects: new Set(rows.map((r) => r.project).filter(Boolean)).size,
   };

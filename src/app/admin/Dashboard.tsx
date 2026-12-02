@@ -31,6 +31,8 @@ export type ParcelRow = {
   notes: string;
   receivedAt: string;
   receivedBy: string;
+  collectedAt: string | null;
+  collectedBy: string;
 };
 
 type Stats = { today: number; inStore: number; week: number; projects: number };
@@ -409,6 +411,7 @@ export function Dashboard({ parcels, stats, adminName }: { parcels: ParcelRow[];
                 <Detail label="Tracking no." value={viewing.trackingNumber} />
                 <Detail label="Received" value={<span suppressHydrationWarning>{formatDateTime(viewing.receivedAt)}</span>} />
                 <Detail label="Logged by" value={viewing.receivedBy} />
+                <Detail label="Collected" value={viewing.collectedAt ? <span suppressHydrationWarning>{viewing.collectedBy} · {formatDateTime(viewing.collectedAt)}</span> : "Still in store"} />
               </dl>
               {viewing.notes && (
                 <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
