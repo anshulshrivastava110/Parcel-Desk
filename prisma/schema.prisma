@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "sqlserver"
   url      = env("DATABASE_URL")
 }
 
@@ -32,7 +32,7 @@ model Parcel {
   trackingNumber String   @default("")
   recipient      String
   project        String   @default("")
-  notes          String   @default("")
+  notes          String   @default("") @db.NVarChar(2000)
   photoFile      String
   photoMime      String
   receivedAt     DateTime @default(now())
@@ -43,12 +43,12 @@ model Parcel {
   collectedById String?
 
   receivedById String
-  receivedBy   User   @relation("ReceivedBy", fields: [receivedById], references: [id])
+  receivedBy   User   @relation("ReceivedBy", fields: [receivedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   // Soft delete: removed from the dashboard but kept for audit history.
   deletedAt   DateTime?
   deletedById String?
-  deletedBy   User?     @relation("DeletedBy", fields: [deletedById], references: [id])
+  deletedBy   User?     @relation("DeletedBy", fields: [deletedById], references: [id], onDelete: NoAction, onUpdate: NoAction)
 
   @@index([deletedAt, receivedAt])
   @@index([project])

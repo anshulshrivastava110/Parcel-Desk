@@ -1,6 +1,0 @@
--- CreateTable
-CREATE TABLE "DigestLog" (
-    "day" TEXT NOT NULL PRIMARY KEY,
-    "sentAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "count" INTEGER NOT NULL
-);

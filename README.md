@@ -12,7 +12,7 @@ Parcel intake and tracking for the PMC logistics team. It replaces the paper reg
 
 ## Tech
 
-Next.js 15 (App Router, TypeScript) · Prisma ORM · SQLite (dev) / PostgreSQL (prod) · Tailwind CSS 4 · JWT sessions in HTTP-only cookies · bcrypt passwords · Zod validation.
+Next.js 15 (App Router, TypeScript) · Prisma ORM · Microsoft SQL Server · Tailwind CSS 4 · JWT sessions in HTTP-only cookies · bcrypt passwords · Zod validation.
 
 ## Getting started
 
@@ -20,8 +20,8 @@ Requires Node.js 20+.
 
 ```bash
 npm install
-cp .env.example .env          # then set AUTH_SECRET to a long random value
-npx prisma migrate dev        # creates the database
+cp .env.example .env          # set DATABASE_URL (SQL Server) and a long random AUTH_SECRET
+npx prisma migrate deploy     # creates the tables
 npm run db:seed               # creates the first admin + logistics accounts
 npm run dev                   # http://localhost:3000
 ```
@@ -42,7 +42,8 @@ npm start      # applies database migrations, creates the first accounts if miss
 On Render or similar hosts, use `npm install && npm run build` as the build command and `npm start` as the start command.
 
 - Set `NODE_ENV=production`, a strong `AUTH_SECRET`, and `TZ` (used for "today" counts).
-- For PostgreSQL: set `provider = "postgresql"` in `prisma/schema.prisma`, point `DATABASE_URL` at it, then regenerate migrations.
+- Create an empty `ParcelDesk` database in SQL Server and set `DATABASE_URL` (see `.env.example`). TCP/IP must be enabled on the instance.
+- For the evening digest email, set the `SMTP_*` and `DIGEST_*` values. Test with `npm run digest:send`.
 - Photos are saved to `UPLOAD_DIR` on disk. Back it up together with the database.
 
 ## How it works
