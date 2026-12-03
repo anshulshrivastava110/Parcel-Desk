@@ -38,7 +38,8 @@ export async function POST(req: NextRequest) {
   res.cookies.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    // Browsers drop Secure cookies over plain HTTP. Set COOKIE_SECURE="false" only while there is no HTTPS.
+    secure: process.env.NODE_ENV === "production" && process.env.COOKIE_SECURE !== "false",
     path: "/",
     maxAge: SESSION_MAX_AGE,
   });
