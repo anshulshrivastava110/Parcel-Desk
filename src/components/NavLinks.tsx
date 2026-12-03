@@ -18,7 +18,7 @@ export function NavLinks({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   if (items.length === 0) return null;
   return (
-    <nav className="hidden items-center gap-1 md:flex">
+    <nav className="hidden items-center gap-0.5 rounded-full bg-slate-100/80 p-1 md:flex">
       {items.map((item) => {
         const Icon = ICONS[item.icon];
         const active = pathname === item.href;
@@ -26,11 +26,11 @@ export function NavLinks({ items }: { items: NavItem[] }) {
           <Link
             key={item.href}
             href={item.href}
-            className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-[0.95rem] font-semibold transition ${
-              active ? "bg-brand-50 text-brand-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+              active ? "bg-white text-brand-700 shadow-sm ring-1 ring-slate-200/70" : "text-slate-500 hover:text-slate-900"
             }`}
           >
-            <Icon className="h-[1.15rem] w-[1.15rem]" />
+            <Icon className="h-4 w-4" />
             {item.label}
           </Link>
         );
@@ -67,8 +67,7 @@ export function MobileTabBar({ items }: { items: NavItem[] }) {
           })}
         </div>
       </nav>
-      {/* Spacer so page content isn't hidden behind the tab bar */}
-      <div className="h-20 md:hidden" aria-hidden />
+      {/* Bottom spacing for the tab bar lives in globals.css (body padding), since this renders above the page content. */}
     </>
   );
 }

@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, CheckCircle2, KeyRound, Loader2, Plus, Power, ShieldCheck, UserRound } from "lucide-react";
+import { AlertCircle, Check, ChevronRight, KeyRound, Loader2, Plus, Power, ShieldCheck, UserRound } from "lucide-react";
 import { Modal } from "@/components/Modal";
 
 type User = { id: string; name: string; email: string; role: string; active: boolean };
+type Role = "ADMIN" | "LOGISTICS";
 
 function initials(name: string) {
   return name
@@ -16,98 +17,79 @@ function initials(name: string) {
     .toUpperCase();
 }
 
+function avatarTone(u: User) {
+  if (!u.active) return "bg-slate-200 text-slate-500";
+  return u.role === "ADMIN" ? "bg-violet-100 text-violet-700" : "bg-brand-100 text-brand-700";
+}
+
+/** PATCH /api/users/:id and return an error message, or null on success. */
+async function updateUser(id: string, body: Record<string, unknown>): Promise<{ error: string | null; fieldErrors?: Record<string, string[]> }> {
+  const res = await fetch(`/api/users/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  if (!res) return { error: "Can't reach the server. Please try again." };
+  if (res.ok) return { error: null };
+  const data = await res.json().catch(() => ({}));
+  return { error: data.error ?? "Could not update this account.", fieldErrors: data.fieldErrors };
+}
+
 export function UsersManager({ users, currentUserId }: { users: User[]; currentUserId: string }) {
   const router = useRouter();
   const [adding, setAdding] = useState(false);
-  const [resetFor, setResetFor] = useState<User | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busyId, setBusyId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  // Read from props so the panel shows fresh data after router.refresh().
+  const selected = users.find((u) => u.id === selectedId) ?? null;
   const activeCount = users.filter((u) => u.active).length;
   const logisticsCount = users.filter((u) => u.active && u.role === "LOGISTICS").length;
 
-  async function toggleActive(u: User) {
-    setBusyId(u.id);
-    setError(null);
-    const res = await fetch(`/api/users/${u.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ active: !u.active }),
-    }).catch(() => null);
-    const data = res ? await res.json().catch(() => ({})) : {};
-    if (!res || !res.ok) setError(data.error ?? "Could not update this account.");
-    setBusyId(null);
-    router.refresh();
-  }
-
   return (
     <div>
-      <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-[1.75rem] font-bold tracking-tight text-slate-900 sm:text-4xl">Team</h1>
-          <p className="mt-1.5 text-lg text-slate-500">
-            {activeCount} active account{activeCount === 1 ? "" : "s"} · {logisticsCount} logistics
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.75rem]">Team</h1>
+          <p className="mt-0.5 text-slate-500">
+            {activeCount} active · {logisticsCount} logistics
           </p>
         </div>
-        <button className="btn btn-primary" onClick={() => setAdding(true)}>
+        <button className="btn btn-primary shrink-0" onClick={() => setAdding(true)}>
           <Plus className="h-5 w-5" /> Add person
         </button>
       </div>
 
-      {error && (
-        <p className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" /> {error}
-        </p>
-      )}
-
       <ul className="card divide-y divide-slate-100 overflow-hidden">
         {users.map((u) => (
-          <li
-            key={u.id}
-            className={`flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:p-5 ${u.active ? "" : "bg-slate-50/70"}`}
-          >
-            <div className="flex min-w-0 flex-1 items-center gap-4">
-              <span
-                className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-base font-bold ${
-                  !u.active
-                    ? "bg-slate-200 text-slate-500"
-                    : u.role === "ADMIN"
-                      ? "bg-violet-100 text-violet-700"
-                      : "bg-brand-100 text-brand-700"
-                }`}
-              >
+          <li key={u.id}>
+            <button
+              onClick={() => setSelectedId(u.id)}
+              className={`group flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-brand-50/40 focus-visible:bg-brand-50/60 focus-visible:outline-none sm:gap-4 sm:px-5 ${
+                u.active ? "" : "bg-slate-50/70"
+              }`}
+            >
+              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full text-sm font-bold ${avatarTone(u)}`}>
                 {initials(u.name)}
               </span>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className={`text-lg font-semibold ${u.active ? "text-slate-900" : "text-slate-500"}`}>{u.name}</span>
-                  {u.id === currentUserId && <span className="badge bg-slate-100 text-slate-600">You</span>}
-                  <span
-                    className={`badge ${u.role === "ADMIN" ? "bg-violet-50 text-violet-700" : "bg-brand-50 text-brand-700"}`}
-                  >
-                    {u.role === "ADMIN" ? <ShieldCheck className="h-4 w-4" /> : <UserRound className="h-4 w-4" />}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2">
+                  <span className={`truncate font-semibold ${u.active ? "text-slate-900" : "text-slate-500"}`}>{u.name}</span>
+                  {u.id === currentUserId && <span className="shrink-0 text-xs font-medium text-slate-400">(you)</span>}
+                </span>
+                <span className="flex items-center gap-1.5 text-sm text-slate-500">
+                  <span className={`font-medium ${u.role === "ADMIN" ? "text-violet-600" : "text-brand-600"}`}>
                     {u.role === "ADMIN" ? "Admin" : "Logistics"}
                   </span>
-                  {!u.active && <span className="badge bg-slate-200 text-slate-600">Inactive</span>}
-                </div>
-                <div className="mt-0.5 truncate text-slate-500">{u.email}</div>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 sm:flex">
-              <button className="btn btn-secondary" onClick={() => setResetFor(u)}>
-                <KeyRound className="h-5 w-5" /> Reset password
-              </button>
-              {u.id !== currentUserId && (
-                <button
-                  className={`btn ${u.active ? "btn-danger-soft" : "btn-secondary"}`}
-                  disabled={busyId === u.id}
-                  onClick={() => toggleActive(u)}
-                >
-                  {busyId === u.id ? <Loader2 className="h-5 w-5 animate-spin" /> : <Power className="h-5 w-5" />}
-                  {u.active ? "Deactivate" : "Activate"}
-                </button>
-              )}
-            </div>
+                  {!u.active && <span className="font-medium text-slate-400">· Inactive</span>}
+                  <span className="truncate max-sm:hidden">· {u.email}</span>
+                </span>
+                <span className="block truncate text-sm text-slate-400 sm:hidden">{u.email}</span>
+              </span>
+              <span className="flex shrink-0 items-center gap-1 text-sm font-medium text-slate-400 group-hover:text-brand-600">
+                <span className="max-sm:hidden">Manage</span>
+                <ChevronRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />
+              </span>
+            </button>
           </li>
         ))}
       </ul>
@@ -121,10 +103,209 @@ export function UsersManager({ users, currentUserId }: { users: User[]; currentU
         />
       </Modal>
 
-      <Modal open={!!resetFor} onClose={() => setResetFor(null)} title="Reset password" size="sm">
-        {resetFor && <ResetPasswordForm user={resetFor} onDone={() => setResetFor(null)} />}
+      <Modal open={!!selected} onClose={() => setSelectedId(null)} title="Team member" size="sm">
+        {selected && (
+          <PersonPanel key={selected.id} user={selected} isSelf={selected.id === currentUserId} onChanged={() => router.refresh()} />
+        )}
       </Modal>
     </div>
+  );
+}
+
+/** Everything you can do with one account: edit details, set a password, turn access on/off. */
+function PersonPanel({ user, isSelf, onChanged }: { user: User; isSelf: boolean; onChanged: () => void }) {
+  // Details
+  const [name, setName] = useState(user.name);
+  const [email, setEmail] = useState(user.email);
+  const [role, setRole] = useState<Role>(user.role === "ADMIN" ? "ADMIN" : "LOGISTICS");
+  const [detailsBusy, setDetailsBusy] = useState(false);
+  const [detailsMsg, setDetailsMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const dirty = name.trim() !== user.name || email.trim().toLowerCase() !== user.email || role !== user.role;
+
+  // Password
+  const [password, setPassword] = useState("");
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Access
+  const [accessBusy, setAccessBusy] = useState(false);
+  const [accessErr, setAccessErr] = useState<string | null>(null);
+
+  async function saveDetails(e: React.FormEvent) {
+    e.preventDefault();
+    setDetailsBusy(true);
+    setDetailsMsg(null);
+    setFieldErrors({});
+    const body: Record<string, string> = {};
+    if (name.trim() !== user.name) body.name = name;
+    if (email.trim().toLowerCase() !== user.email) body.email = email;
+    if (role !== user.role) body.role = role;
+    const r = await updateUser(user.id, body);
+    setDetailsBusy(false);
+    if (r.error) {
+      setFieldErrors(r.fieldErrors ?? {});
+      setDetailsMsg({ ok: false, text: r.error });
+      return;
+    }
+    setDetailsMsg({ ok: true, text: "Details saved" });
+    onChanged();
+  }
+
+  async function savePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwBusy(true);
+    setPwMsg(null);
+    const r = await updateUser(user.id, { password });
+    setPwBusy(false);
+    if (r.error) {
+      setPwMsg({ ok: false, text: r.error });
+      return;
+    }
+    setPassword("");
+    setPwMsg({ ok: true, text: `Password updated. Share it with ${user.name.split(" ")[0]} privately.` });
+  }
+
+  async function toggleAccess() {
+    setAccessBusy(true);
+    setAccessErr(null);
+    const r = await updateUser(user.id, { active: !user.active });
+    setAccessBusy(false);
+    if (r.error) setAccessErr(r.error);
+    else onChanged();
+  }
+
+  return (
+    <div>
+      {/* Who */}
+      <div className="flex items-center gap-4 px-5 pt-5 sm:px-6">
+        <span className={`grid h-14 w-14 shrink-0 place-items-center rounded-full text-lg font-bold ${avatarTone(user)}`}>
+          {initials(user.name)}
+        </span>
+        <div className="min-w-0">
+          <div className="truncate text-lg font-bold text-slate-900">
+            {user.name} {isSelf && <span className="text-sm font-medium text-slate-400">(you)</span>}
+          </div>
+          <div className="flex items-center gap-2 text-sm">
+            <span className={`font-medium ${user.role === "ADMIN" ? "text-violet-600" : "text-brand-600"}`}>
+              {user.role === "ADMIN" ? "Admin" : "Logistics"}
+            </span>
+            <span className="text-slate-300">·</span>
+            <span className={`inline-flex items-center gap-1.5 font-medium ${user.active ? "text-emerald-600" : "text-slate-400"}`}>
+              <span className={`h-1.5 w-1.5 rounded-full ${user.active ? "bg-emerald-500" : "bg-slate-400"}`} />
+              {user.active ? "Can sign in" : "Inactive"}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Details */}
+      <form onSubmit={saveDetails} className="space-y-4 p-5 sm:p-6" noValidate>
+        <PanelHeading>Details</PanelHeading>
+        <div>
+          <label className="label" htmlFor="p-name">Full name</label>
+          <input id="p-name" className={`input ${fieldErrors.name ? "input-error" : ""}`} value={name} onChange={(e) => setName(e.target.value)} maxLength={100} />
+          {fieldErrors.name && <span className="field-error">{fieldErrors.name[0]}</span>}
+        </div>
+        <div>
+          <label className="label" htmlFor="p-email">Email (used to sign in)</label>
+          <input id="p-email" type="email" className={`input ${fieldErrors.email ? "input-error" : ""}`} value={email} onChange={(e) => setEmail(e.target.value)} />
+          {fieldErrors.email && <span className="field-error">{fieldErrors.email[0]}</span>}
+        </div>
+        <div>
+          <span className="label">Role</span>
+          <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1">
+            {(
+              [
+                { value: "LOGISTICS", label: "Logistics", icon: UserRound },
+                { value: "ADMIN", label: "Admin", icon: ShieldCheck },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                disabled={isSelf}
+                onClick={() => setRole(opt.value)}
+                className={`flex items-center justify-center gap-2 rounded-lg py-2 text-sm font-semibold transition disabled:cursor-not-allowed ${
+                  role === opt.value ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
+                }`}
+              >
+                <opt.icon className="h-4 w-4" /> {opt.label}
+              </button>
+            ))}
+          </div>
+          <p className="hint">
+            {isSelf ? "You can't change your own role." : role === "ADMIN" ? "Sees the dashboard and manages the team." : "Logs parcels from the logistics screen."}
+          </p>
+        </div>
+        <div className="flex items-center justify-end gap-3">
+          {detailsMsg && <StatusText {...detailsMsg} />}
+          <button className="btn btn-primary min-h-10 px-4 py-2 text-sm" disabled={!dirty || detailsBusy}>
+            {detailsBusy && <Loader2 className="h-4 w-4 animate-spin" />} Save details
+          </button>
+        </div>
+      </form>
+
+      {/* Password */}
+      <form onSubmit={savePassword} className="space-y-3 border-t border-slate-100 p-5 sm:p-6" noValidate>
+        <PanelHeading>Password</PanelHeading>
+        <div className="flex gap-2">
+          <div className="relative flex-1">
+            <KeyRound className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              className="input pl-10"
+              placeholder="New password (8+ characters)"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              minLength={8}
+              autoComplete="off"
+              aria-label="New password"
+            />
+          </div>
+          <button className="btn btn-secondary shrink-0 px-4" disabled={pwBusy || password.length < 8}>
+            {pwBusy && <Loader2 className="h-4 w-4 animate-spin" />} Update
+          </button>
+        </div>
+        {pwMsg && <StatusText {...pwMsg} />}
+      </form>
+
+      {/* Access */}
+      {!isSelf && (
+        <div className="border-t border-slate-100 p-5 sm:p-6">
+          <PanelHeading>Access</PanelHeading>
+          <div className="mt-3 flex items-center justify-between gap-4">
+            <p className="text-sm text-slate-500">
+              {user.active
+                ? "Deactivate when someone leaves. They can't sign in, but their parcels stay."
+                : "This account is turned off. Activate it to let them sign in again."}
+            </p>
+            <button
+              onClick={toggleAccess}
+              disabled={accessBusy}
+              className={`btn shrink-0 min-h-10 px-4 py-2 text-sm ${user.active ? "btn-danger-soft" : "btn-secondary text-emerald-700"}`}
+            >
+              {accessBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Power className="h-4 w-4" />}
+              {user.active ? "Deactivate" : "Activate"}
+            </button>
+          </div>
+          {accessErr && <div className="mt-3"><StatusText ok={false} text={accessErr} /></div>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function PanelHeading({ children }: { children: React.ReactNode }) {
+  return <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-400">{children}</h3>;
+}
+
+function StatusText({ ok, text }: { ok: boolean; text: string }) {
+  return (
+    <p role={ok ? "status" : "alert"} className={`flex items-center gap-1.5 text-sm font-medium ${ok ? "text-emerald-600" : "text-red-600"}`}>
+      {ok ? <Check className="h-4 w-4 shrink-0" /> : <AlertCircle className="h-4 w-4 shrink-0" />}
+      {text}
+    </p>
   );
 }
 
@@ -211,57 +392,3 @@ function AddUserForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function ResetPasswordForm({ user, onDone }: { user: User; onDone: () => void }) {
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setBusy(true);
-    setError(null);
-    const password = new FormData(e.currentTarget).get("password");
-    const res = await fetch(`/api/users/${user.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    }).catch(() => null);
-    const data = res ? await res.json().catch(() => ({})) : {};
-    setBusy(false);
-    if (!res || !res.ok) {
-      setError(data.error ?? "Could not reset the password.");
-      return;
-    }
-    setDone(true);
-  }
-
-  if (done) {
-    return (
-      <div className="flex flex-col items-center p-6 text-center">
-        <CheckCircle2 className="h-12 w-12 text-emerald-500" />
-        <p className="mt-3 text-lg text-slate-700">
-          Password updated for <b>{user.name}</b>.
-        </p>
-        <button className="btn btn-primary btn-lg mt-6 w-full" onClick={onDone}>
-          Done
-        </button>
-      </div>
-    );
-  }
-
-  return (
-    <form onSubmit={onSubmit} className="space-y-5 p-5 sm:p-6" noValidate>
-      <p className="text-slate-600">
-        Set a new password for <b className="text-slate-900">{user.name}</b>.
-      </p>
-      <div>
-        <label className="label" htmlFor="r-pass">New password</label>
-        <input id="r-pass" name="password" type="text" className="input" placeholder="At least 8 characters" minLength={8} autoComplete="off" />
-      </div>
-      {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700">{error}</p>}
-      <button className="btn btn-primary btn-lg w-full" disabled={busy}>
-        {busy && <Loader2 className="h-5 w-5 animate-spin" />} Save password
-      </button>
-    </form>
-  );
-}

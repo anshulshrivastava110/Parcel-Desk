@@ -37,9 +37,19 @@ export const createUserSchema = z.object({
 });
 
 export const updateUserSchema = z
-  .object({ active: z.boolean().optional(), password: password.optional() })
-  .refine((v) => v.active !== undefined || v.password !== undefined, "Nothing to update");
+  .object({
+    active: z.boolean().optional(),
+    password: password.optional(),
+    name: z.string().trim().min(1, "Enter a name").max(100).optional(),
+    email: z.string().trim().toLowerCase().email("Enter a valid email").optional(),
+    role: z.enum(["ADMIN", "LOGISTICS"]).optional(),
+  })
+  .refine((v) => Object.values(v).some((x) => x !== undefined), "Nothing to update");
 
 export const deleteParcelsSchema = z.object({
   ids: z.array(z.string().min(1).max(64)).min(1).max(500),
 });
+
+export const changeOwnPasswordSchema = z
+  .object({ currentPassword: z.string().min(1, "Enter your current password").max(200), newPassword: password })
+  .refine((v) => v.currentPassword !== v.newPassword, { message: "Choose a password different from the current one", path: ["newPassword"] });
