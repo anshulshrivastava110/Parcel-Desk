@@ -129,158 +129,159 @@ export function ParcelForm({ projects }: { projects: string[] }) {
   return (
     <>
       <form onSubmit={onSubmit} noValidate className="card">
-        {/* Step 1 — Photo */}
-        <Section step={1} title="Parcel photo" subtitle="A clear photo of the parcel or its label.">
-          <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhotoPicked} />
-          <input ref={galleryInput} type="file" accept="image/*" className="hidden" onChange={onPhotoPicked} />
+        <input ref={cameraInput} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhotoPicked} />
+        <input ref={galleryInput} type="file" accept="image/*" className="hidden" onChange={onPhotoPicked} />
 
+        {/* Photo + the required details, side by side on wider screens */}
+        <div className="grid gap-6 p-5 sm:p-6 md:grid-cols-[15rem_minmax(0,1fr)]">
           <div data-error={!!err("photo")}>
+            <span className="label">
+              Photo <span className="text-red-500">*</span>
+            </span>
             {preview ? (
-              <div className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
+              <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={preview} alt="Parcel preview" className="mx-auto max-h-[22rem] w-full object-contain" />
-                <div className="absolute inset-x-0 bottom-0 flex flex-wrap items-center justify-between gap-2 bg-gradient-to-t from-slate-900/80 to-transparent p-3 pt-10">
-                  <span className="badge bg-emerald-500 text-white">
-                    <CheckCircle2 className="h-4 w-4" /> Photo added
-                  </span>
-                  <button type="button" onClick={openCamera} className="btn bg-white text-slate-800 shadow-md hover:bg-slate-50">
-                    <RefreshCw className="h-5 w-5" /> Retake
-                  </button>
-                </div>
+                <img src={preview} alt="Parcel preview" className="h-52 w-full object-contain md:h-48" />
+                <span className="badge absolute left-2.5 top-2.5 bg-emerald-500 text-white shadow">
+                  <CheckCircle2 className="h-4 w-4" /> Added
+                </span>
+                <button
+                  type="button"
+                  onClick={openCamera}
+                  className="btn absolute bottom-2.5 right-2.5 min-h-10 bg-white px-3.5 py-2 text-sm text-slate-800 shadow-md hover:bg-slate-50"
+                >
+                  <RefreshCw className="h-4 w-4" /> Retake
+                </button>
               </div>
             ) : (
               <button
                 type="button"
                 onClick={openCamera}
                 disabled={preparing}
-                className={`flex w-full flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed px-6 py-12 transition sm:py-16 ${
+                className={`flex h-52 w-full flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed transition md:h-48 ${
                   err("photo")
                     ? "border-red-300 bg-red-50 text-red-600"
-                    : "border-brand-200 bg-gradient-to-b from-brand-50/80 to-white text-brand-700 hover:border-brand-400 hover:from-brand-50"
+                    : "border-brand-200 bg-brand-50/50 text-brand-700 hover:border-brand-400 hover:bg-brand-50"
                 }`}
               >
                 {preparing ? (
-                  <Loader2 className="h-12 w-12 animate-spin" />
+                  <Loader2 className="h-10 w-10 animate-spin" />
                 ) : (
-                  <span className="grid h-20 w-20 place-items-center rounded-full bg-brand-600 text-white shadow-xl shadow-brand-500/30 ring-8 ring-brand-100">
-                    <Camera className="h-9 w-9" />
+                  <span className="grid h-14 w-14 place-items-center rounded-full bg-brand-600 text-white shadow-lg shadow-brand-500/30">
+                    <Camera className="h-7 w-7" />
                   </span>
                 )}
-                <span className="text-xl font-bold">{preparing ? "Preparing photo…" : "Tap to take photo"}</span>
-                {!preparing && <span className="text-base text-slate-500">Opens your camera</span>}
+                <span className="font-bold">{preparing ? "Preparing photo…" : "Take photo"}</span>
               </button>
             )}
+            {err("photo") && <p className="field-error">{err("photo")}</p>}
+            <button
+              type="button"
+              onClick={() => galleryInput.current?.click()}
+              className="mt-2 inline-flex items-center gap-1.5 rounded-lg px-1.5 py-1 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+            >
+              <ImagePlus className="h-4 w-4" /> Upload from gallery
+            </button>
+          </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              {err("photo") ? <p className="field-error mt-0">{err("photo")}</p> : <span />}
-              <button
-                type="button"
-                onClick={() => galleryInput.current?.click()}
-                className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-[0.95rem] font-semibold text-brand-700 hover:bg-brand-50"
-              >
-                <ImagePlus className="h-5 w-5" /> Upload from gallery instead
-              </button>
+          <div className="space-y-5">
+            <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_10rem]">
+              <Field label="What is the item?" required error={err("itemName")}>
+                <input
+                  className={inputClass("itemName")}
+                  value={values.itemName}
+                  onChange={(e) => set("itemName", e.target.value)}
+                  placeholder="e.g. Sofa fabric samples, tiles"
+                  maxLength={200}
+                />
+              </Field>
+              <Field label="Quantity" required error={err("quantity")}>
+                <div className="flex">
+                  <button
+                    type="button"
+                    onClick={() => stepQuantity(-1)}
+                    className="grid w-11 shrink-0 place-items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                    aria-label="Decrease quantity"
+                  >
+                    <Minus className="h-4 w-4" />
+                  </button>
+                  <input
+                    className={`${inputClass("quantity")} rounded-none px-1 text-center font-semibold`}
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    value={values.quantity}
+                    onChange={(e) => set("quantity", e.target.value)}
+                    aria-label="Quantity"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => stepQuantity(1)}
+                    className="grid w-11 shrink-0 place-items-center rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"
+                    aria-label="Increase quantity"
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                </div>
+              </Field>
+            </div>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field label="From" required error={err("sender")}>
+                <input
+                  className={inputClass("sender")}
+                  value={values.sender}
+                  onChange={(e) => set("sender", e.target.value)}
+                  placeholder="Sender or vendor, e.g. Amazon"
+                  maxLength={200}
+                />
+              </Field>
+              <Field label="For" required error={err("recipient")}>
+                <input
+                  className={inputClass("recipient")}
+                  value={values.recipient}
+                  onChange={(e) => set("recipient", e.target.value)}
+                  placeholder="Person or team"
+                  maxLength={200}
+                />
+              </Field>
             </div>
           </div>
-        </Section>
+        </div>
 
-        {/* Step 2 — What & who */}
-        <Section step={2} title="Parcel details" subtitle="What arrived, and who it's for.">
-          <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_11rem]">
-            <Field label="What is the item?" required error={err("itemName")}>
+        {/* Optional details */}
+        <div className="border-t border-slate-100 bg-slate-50/50 p-5 sm:p-6">
+          <p className="mb-4 text-sm font-semibold uppercase tracking-wider text-slate-400">Optional</p>
+          <div className="grid gap-5 sm:grid-cols-3">
+            <Field label="Project / Mockup room" error={err("project")}>
               <input
-                className={inputClass("itemName")}
-                value={values.itemName}
-                onChange={(e) => set("itemName", e.target.value)}
-                placeholder="e.g. Sofa fabric samples, tiles"
+                className="input"
+                list="project-options"
+                value={values.project}
+                onChange={(e) => set("project", e.target.value)}
+                placeholder={projects.length ? "Type or pick…" : "e.g. Mockup Room A"}
                 maxLength={200}
               />
+              <datalist id="project-options">
+                {projects.map((p) => (
+                  <option key={p} value={p} />
+                ))}
+              </datalist>
             </Field>
-            <Field label="Quantity" required error={err("quantity")}>
-              <div className="flex">
-                <button
-                  type="button"
-                  onClick={() => stepQuantity(-1)}
-                  className="grid w-12 shrink-0 place-items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                  aria-label="Decrease quantity"
-                >
-                  <Minus className="h-5 w-5" />
-                </button>
-                <input
-                  className={`${inputClass("quantity")} rounded-none text-center font-semibold`}
-                  type="number"
-                  inputMode="numeric"
-                  min={1}
-                  value={values.quantity}
-                  onChange={(e) => set("quantity", e.target.value)}
-                  aria-label="Quantity"
-                />
-                <button
-                  type="button"
-                  onClick={() => stepQuantity(1)}
-                  className="grid w-12 shrink-0 place-items-center rounded-r-xl border border-l-0 border-slate-300 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                  aria-label="Increase quantity"
-                >
-                  <Plus className="h-5 w-5" />
-                </button>
-              </div>
-            </Field>
-          </div>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <Field label="From (sender / vendor)" required error={err("sender")}>
-              <input
-                className={inputClass("sender")}
-                value={values.sender}
-                onChange={(e) => set("sender", e.target.value)}
-                placeholder="e.g. Asian Paints, Amazon"
-                maxLength={200}
-              />
-            </Field>
-            <Field label="For whom (receiver)" required error={err("recipient")}>
-              <input
-                className={inputClass("recipient")}
-                value={values.recipient}
-                onChange={(e) => set("recipient", e.target.value)}
-                placeholder="Person or team name"
-                maxLength={200}
-              />
-            </Field>
-          </div>
-        </Section>
-
-        {/* Step 3 — Project & delivery */}
-        <Section step={3} title="Project & delivery" subtitle="Optional, but helps the admin team find it later.">
-          <Field label="Project / Mockup room" error={err("project")} hint={projects.length ? "Start typing to pick an existing project." : undefined}>
-            <input
-              className="input"
-              list="project-options"
-              value={values.project}
-              onChange={(e) => set("project", e.target.value)}
-              placeholder="e.g. Mockup Room A, Tower B Lobby"
-              maxLength={200}
-            />
-            <datalist id="project-options">
-              {projects.map((p) => (
-                <option key={p} value={p} />
-              ))}
-            </datalist>
-          </Field>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <Field label="Courier / Delivered by" error={err("courier")}>
+            <Field label="Courier" error={err("courier")}>
               <input
                 className="input"
                 value={values.courier}
                 onChange={(e) => set("courier", e.target.value)}
-                placeholder="e.g. Delhivery, Blue Dart, by hand"
+                placeholder="e.g. Delhivery, by hand"
                 maxLength={100}
               />
             </Field>
-            <Field label="Tracking / AWB number" error={err("trackingNumber")}>
+            <Field label="Tracking / AWB no." error={err("trackingNumber")}>
               <input
                 className="input"
                 value={values.trackingNumber}
                 onChange={(e) => set("trackingNumber", e.target.value)}
-                placeholder="If printed on the parcel"
+                placeholder="If printed on it"
                 maxLength={100}
               />
             </Field>
@@ -288,18 +289,18 @@ export function ParcelForm({ projects }: { projects: string[] }) {
           <div className="mt-5">
             <Field label="Notes" error={err("notes")}>
               <textarea
-                className="input min-h-28 resize-y"
+                className="input min-h-20 resize-y"
                 value={values.notes}
                 onChange={(e) => set("notes", e.target.value)}
-                placeholder="Condition of the box, where it's kept, anything else…"
+                placeholder="Condition of the box, where it's kept…"
                 maxLength={2000}
               />
             </Field>
           </div>
-        </Section>
+        </div>
 
         {/* Submit — sticks to the bottom of the screen on phones */}
-        <div className="sticky-above-tabbar sticky bottom-0 z-10 rounded-b-2xl border-t border-slate-200 bg-white/95 p-4 backdrop-blur sm:static sm:bg-slate-50/80 sm:p-6">
+        <div className="sticky-above-tabbar sticky bottom-0 z-10 rounded-b-2xl border-t border-slate-200 bg-white/95 p-4 backdrop-blur sm:static sm:p-5">
           {formError && (
             <p role="alert" className="mb-3 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[0.95rem] font-medium text-red-700">
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
@@ -353,33 +354,6 @@ export function ParcelForm({ projects }: { projects: string[] }) {
   );
 }
 
-function Section({
-  step,
-  title,
-  subtitle,
-  children,
-}: {
-  step: number;
-  title: string;
-  subtitle: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="border-b border-slate-100 p-5 sm:p-7">
-      <div className="mb-5 flex items-start gap-3">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-600 text-sm font-bold text-white">
-          {step}
-        </span>
-        <div>
-          <h2 className="text-xl font-bold tracking-tight text-slate-900">{title}</h2>
-          <p className="text-[0.95rem] text-slate-500">{subtitle}</p>
-        </div>
-      </div>
-      {children}
-    </section>
-  );
-}
-
 function Field({
   label,
   required,
@@ -396,7 +370,7 @@ function Field({
   return (
     <label className="block min-w-0" data-error={!!error}>
       <span className="label">
-        {label} {required ? <span className="text-red-500">*</span> : <span className="font-normal text-slate-400">(optional)</span>}
+        {label} {required && <span className="text-red-500">*</span>}
       </span>
       {children}
       {error ? <span className="field-error">{error}</span> : hint ? <span className="hint block">{hint}</span> : null}

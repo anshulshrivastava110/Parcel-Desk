@@ -58,22 +58,19 @@ export function TodayList({ items }: { items: Item[] }) {
 
   return (
     <section className="card overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900">Your parcels</h2>
-          <p className="text-sm text-slate-500">Waiting for pickup, plus today&apos;s entries</p>
-        </div>
-        <span className="grid h-10 min-w-10 place-items-center rounded-full bg-brand-600 px-3 text-base font-bold text-white" title="Waiting for pickup">
-          {waiting}
+      <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5">
+        <h2 className="font-bold text-slate-900">Your parcels</h2>
+        <span
+          className="rounded-full bg-brand-50 px-2.5 py-1 text-sm font-semibold text-brand-700 ring-1 ring-brand-100"
+          title="Parcels you logged that are still waiting for pickup"
+        >
+          {waiting} waiting
         </span>
       </div>
       {items.length === 0 ? (
-        <div className="flex flex-col items-center px-6 py-12 text-center">
-          <span className="mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-slate-100 text-slate-400">
-            <ClipboardList className="h-7 w-7" />
-          </span>
-          <p className="font-semibold text-slate-700">Nothing here yet</p>
-          <p className="mt-1 text-[0.95rem] text-slate-500">Parcels you submit will appear here.</p>
+        <div className="flex items-center gap-3 px-5 py-6 text-slate-500">
+          <ClipboardList className="h-5 w-5 shrink-0 text-slate-400" />
+          <p className="text-[0.95rem]">Parcels you submit today will show up here.</p>
         </div>
       ) : (
         <ul className="max-h-[32rem] divide-y divide-slate-100 overflow-y-auto">

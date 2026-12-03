@@ -33,18 +33,19 @@ export function LoginForm({ next }: { next?: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-5" noValidate>
+    // method="post" so that if JS ever fails to load, the password never ends up in the URL.
+    <form onSubmit={onSubmit} method="post" className="space-y-4" noValidate>
       <div>
         <label htmlFor="email" className="label">Email</label>
         <div className="relative">
-          <Mail className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-slate-400" />
           <input
             id="email"
             name="email"
             type="email"
             autoComplete="username"
             required
-            className="input py-3.5 pl-12"
+            className="input border-slate-200 bg-slate-50/70 py-3 pl-11 hover:border-slate-300 focus:bg-white"
             placeholder="you@company.com"
           />
         </div>
@@ -52,14 +53,14 @@ export function LoginForm({ next }: { next?: string }) {
       <div>
         <label htmlFor="password" className="label">Password</label>
         <div className="relative">
-          <Lock className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-[1.1rem] w-[1.1rem] -translate-y-1/2 text-slate-400" />
           <input
             id="password"
             name="password"
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             required
-            className="input py-3.5 pl-12 pr-12"
+            className="input border-slate-200 bg-slate-50/70 py-3 pl-11 pr-12 hover:border-slate-300 focus:bg-white"
             placeholder="Enter your password"
           />
           <button
@@ -78,10 +79,10 @@ export function LoginForm({ next }: { next?: string }) {
           {error}
         </p>
       )}
-      <button type="submit" className="btn btn-primary btn-lg w-full" disabled={busy}>
+      <button type="submit" className="btn btn-primary group w-full !mt-6 min-h-12 bg-gradient-to-b from-brand-500 to-brand-600 hover:-translate-y-px hover:from-brand-600 hover:to-brand-700 active:translate-y-0" disabled={busy}>
         {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
         {busy ? "Signing in…" : "Sign in"}
-        {!busy && <ArrowRight className="h-5 w-5" />}
+        {!busy && <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-0.5" />}
       </button>
     </form>
   );

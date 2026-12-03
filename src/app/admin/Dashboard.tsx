@@ -39,7 +39,7 @@ type Stats = { today: number; inStore: number; week: number; projects: number };
 type Range = "all" | "today" | "week";
 
 const REFRESH_MS = 30_000;
-const RANGE_LABEL: Record<Range, string> = { all: "All", today: "Today", week: "Last 7 days" };
+const RANGE_LABEL: Record<Range, string> = { all: "All parcels", today: "Received today", week: "Last 7 days" };
 
 function greeting() {
   const h = new Date().getHours();
@@ -133,100 +133,73 @@ export function Dashboard({ parcels, stats, adminName }: { parcels: ParcelRow[];
 
   return (
     <div>
-      {/* Page header */}
-      <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      {/* Page header: greeting + live indicator */}
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
         <div>
-          <p className="text-[0.95rem] font-medium text-slate-500" suppressHydrationWarning>
-            {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}
-          </p>
-          <h1 className="mt-1 text-[1.75rem] font-bold tracking-tight text-slate-900 sm:text-4xl" suppressHydrationWarning>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-[1.75rem]" suppressHydrationWarning>
             {greeting()}, {adminName.split(" ")[0]}
           </h1>
-          <p className="mt-1.5 text-lg text-slate-500">Here&apos;s everything the logistics team has received.</p>
+          <p className="mt-0.5 text-slate-500" suppressHydrationWarning>
+            {new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+          </p>
         </div>
+        <span
+          className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-slate-600 ring-1 ring-slate-200"
+          title="The dashboard refreshes by itself every 30 seconds"
+        >
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60 motion-reduce:hidden" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+          </span>
+          Live · updates every 30s
+        </span>
       </div>
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard
-          label="Received today"
-          value={stats.today}
-          icon={CalendarDays}
-          tone="brand"
-          active={range === "today"}
-          onClick={() => setRange(range === "today" ? "all" : "today")}
-        />
-        <StatCard
-          label="In store now"
-          value={stats.inStore}
-          icon={PackageOpen}
-          tone="emerald"
-          active={!hasFilters}
-          onClick={clearFilters}
-        />
-        <StatCard
-          label="Last 7 days"
-          value={stats.week}
-          icon={Inbox}
-          tone="amber"
-          active={range === "week"}
-          onClick={() => setRange(range === "week" ? "all" : "week")}
-        />
-        <StatCard label="Active projects" value={stats.projects} icon={FolderKanban} tone="violet" />
+      {/* Stats double as the date filter: click one to show those parcels */}
+      <div className="card grid grid-cols-2 divide-slate-100 overflow-hidden max-lg:[&>*:nth-child(-n+2)]:border-b max-lg:[&>*:nth-child(odd)]:border-r lg:grid-cols-4 lg:divide-x">
+        <StatTab label="In store now" value={stats.inStore} icon={PackageOpen} tone="emerald" active={range === "all"} onClick={() => setRange("all")} />
+        <StatTab label="Received today" value={stats.today} icon={CalendarDays} tone="brand" active={range === "today"} onClick={() => setRange("today")} />
+        <StatTab label="Last 7 days" value={stats.week} icon={Inbox} tone="amber" active={range === "week"} onClick={() => setRange("week")} />
+        <StatTab label="Active projects" value={stats.projects} icon={FolderKanban} tone="violet" />
       </div>
 
-      {/* Toolbar */}
-      <div className="card mt-7 p-3 sm:p-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-            <input
-              className="input pl-12"
-              placeholder="Search item, sender, receiver, ref no…"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              type="search"
-            />
-          </div>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="grid grid-cols-3 rounded-xl bg-slate-100 p-1">
-              {(["all", "today", "week"] as Range[]).map((r) => (
-                <button
-                  key={r}
-                  onClick={() => setRange(r)}
-                  className={`rounded-lg px-4 py-2 text-[0.95rem] font-semibold whitespace-nowrap transition ${
-                    range === r ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
-                  }`}
-                >
-                  {RANGE_LABEL[r]}
-                </button>
-              ))}
-            </div>
-            <select
-              className="input sm:w-56"
-              value={project}
-              onChange={(e) => setProject(e.target.value)}
-              aria-label="Filter by project"
-            >
-              <option value="">All projects</option>
-              {projects.map((p) => (
-                <option key={p} value={p}>
-                  {p}
-                </option>
-              ))}
-            </select>
-            {hasFilters && (
-              <button className="btn btn-ghost" onClick={clearFilters}>
-                <X className="h-5 w-5" /> Clear
-              </button>
-            )}
-          </div>
+      {/* Search + project filter */}
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
+          <input
+            className="input pl-12"
+            placeholder="Search item, sender, receiver, ref no…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            type="search"
+          />
+        </div>
+        <div className="flex gap-3">
+          <select
+            className="input flex-1 sm:w-56 sm:flex-none"
+            value={project}
+            onChange={(e) => setProject(e.target.value)}
+            aria-label="Filter by project"
+          >
+            <option value="">All projects</option>
+            {projects.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+          {hasFilters && (
+            <button className="btn btn-ghost shrink-0 px-3" onClick={clearFilters} title="Clear filters">
+              <X className="h-5 w-5" /> <span className="max-sm:hidden">Clear</span>
+            </button>
+          )}
         </div>
       </div>
 
       {/* Project completion bar */}
       {project && filtered.length > 0 && (
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3 text-emerald-900">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
               <PackageCheck className="h-5 w-5" />
@@ -254,10 +227,13 @@ export function Dashboard({ parcels, stats, adminName }: { parcels: ParcelRow[];
 
       {/* Results */}
       <div className="mt-6">
-        <div className="mb-3 flex items-center justify-between px-1">
-          <h2 className="text-xl font-bold text-slate-900">Parcels in store</h2>
-          <span className="text-[0.95rem] text-slate-500">
-            Showing <b className="text-slate-900">{filtered.length}</b> of {parcels.length}
+        <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+          <h2 className="text-lg font-bold text-slate-900">
+            {range === "all" ? "All parcels" : RANGE_LABEL[range]}
+            {project && <span className="font-medium text-slate-400"> · {project}</span>}
+          </h2>
+          <span className="shrink-0 text-sm text-slate-500">
+            <b className="text-slate-900">{filtered.length}</b> of {parcels.length}
           </span>
         </div>
 
@@ -292,7 +268,7 @@ export function Dashboard({ parcels, stats, adminName }: { parcels: ParcelRow[];
                     <th className="px-4 py-3.5">For</th>
                     <th className="px-4 py-3.5">Project</th>
                     <th className="w-[13%] px-4 py-3.5">Received</th>
-                    <th className="w-[12.5rem] px-5 py-3.5 text-right">Actions</th>
+                    <th className="w-28 px-5 py-3.5 text-right"><span className="sr-only">Actions</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
@@ -328,11 +304,21 @@ export function Dashboard({ parcels, stats, adminName }: { parcels: ParcelRow[];
                         <span className="block truncate text-sm text-slate-400">by {p.receivedBy}</span>
                       </td>
                       <td className="px-5 py-4">
-                        <div className="flex justify-end gap-2">
-                          <button className="btn btn-secondary px-3.5" onClick={() => setViewing(p)}>
-                            <Eye className="h-5 w-5" /> View
+                        <div className="flex justify-end gap-1">
+                          <button
+                            className="grid h-10 w-10 place-items-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                            onClick={() => setViewing(p)}
+                            aria-label={`View ${p.itemName}`}
+                            title="View details"
+                          >
+                            <Eye className="h-5 w-5" />
                           </button>
-                          <button className="btn btn-danger-soft px-3" onClick={() => askDelete(p)} aria-label={`Delete ${p.itemName}`} title="Delete">
+                          <button
+                            className="grid h-10 w-10 place-items-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                            onClick={() => askDelete(p)}
+                            aria-label={`Delete ${p.itemName}`}
+                            title="Delete"
+                          >
                             <Trash2 className="h-5 w-5" />
                           </button>
                         </div>
@@ -477,13 +463,14 @@ function Thumb({ id, className }: { id: string; className: string }) {
 }
 
 const TONES = {
-  brand: { icon: "bg-brand-50 text-brand-600", bar: "bg-brand-500" },
-  emerald: { icon: "bg-emerald-50 text-emerald-600", bar: "bg-emerald-500" },
-  amber: { icon: "bg-amber-50 text-amber-600", bar: "bg-amber-500" },
-  violet: { icon: "bg-violet-50 text-violet-600", bar: "bg-violet-500" },
+  brand: { text: "text-brand-600", bar: "bg-brand-500", tint: "bg-brand-50/60" },
+  emerald: { text: "text-emerald-600", bar: "bg-emerald-500", tint: "bg-emerald-50/60" },
+  amber: { text: "text-amber-600", bar: "bg-amber-500", tint: "bg-amber-50/60" },
+  violet: { text: "text-violet-600", bar: "bg-violet-500", tint: "bg-violet-50/60" },
 };
 
-function StatCard({
+/** One cell of the stats bar. Clickable cells act as the date filter. */
+function StatTab({
   label,
   value,
   icon: Icon,
@@ -498,23 +485,29 @@ function StatCard({
   active?: boolean;
   onClick?: () => void;
 }) {
-  const Tag = onClick ? "button" : "div";
-  return (
-    <Tag
-      onClick={onClick}
-      className={`card relative overflow-hidden p-4 text-left transition sm:p-5 ${
-        onClick ? "cursor-pointer hover:-translate-y-0.5 hover:shadow-lg" : ""
-      } ${active ? "border-brand-300 ring-2 ring-brand-100" : ""}`}
-    >
-      <span className={`absolute inset-x-0 top-0 h-1 ${TONES[tone].bar} ${active ? "opacity-100" : "opacity-0"} transition`} />
-      <span className="flex items-start justify-between gap-2">
-        <span className="text-[0.95rem] font-medium text-slate-500">{label}</span>
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${TONES[tone].icon}`}>
-          <Icon className="h-5 w-5" />
-        </span>
+  const t = TONES[tone];
+  const body = (
+    <>
+      <span className={`absolute inset-x-0 bottom-0 h-[3px] ${t.bar} transition-opacity ${active ? "opacity-100" : "opacity-0"}`} />
+      <span className="flex items-center gap-2 text-sm font-medium text-slate-500">
+        <Icon className={`h-4 w-4 ${t.text}`} />
+        {label}
       </span>
-      <span className="mt-2 block text-4xl font-bold tracking-tight text-slate-900 tabular-nums">{value}</span>
-    </Tag>
+      <span className="mt-1.5 block text-3xl font-bold tracking-tight text-slate-900 tabular-nums">{value}</span>
+    </>
+  );
+  const base = "relative block w-full px-5 py-4 text-left transition";
+  if (!onClick) return <div className={base}>{body}</div>;
+  return (
+    <button
+      onClick={onClick}
+      aria-pressed={active}
+      className={`${base} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-300 ${
+        active ? t.tint : "hover:bg-slate-50"
+      }`}
+    >
+      {body}
+    </button>
   );
 }
 

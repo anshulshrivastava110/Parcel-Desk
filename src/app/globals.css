@@ -1,5 +1,9 @@
 ﻿@import "tailwindcss";
 
+/* Short screens (small laptops, zoomed-in browsers): used to keep the login page from scrolling. */
+@custom-variant short (@media (max-height: 640px));
+@custom-variant tiny (@media (max-height: 500px));
+
 @theme {
   --color-brand-50: #eef2ff;
   --color-brand-100: #e0e7ff;
@@ -93,6 +97,10 @@ input[type="number"] {
 @media (max-width: 767px) {
   html:has(.mobile-tabbar) .sticky-above-tabbar {
     bottom: calc(4.6rem + env(safe-area-inset-bottom));
+  }
+  /* Room at the bottom of the page so content isn't hidden behind the tab bar */
+  html:has(.mobile-tabbar) body {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
 
